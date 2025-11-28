@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Beni Seviyor Musun?</title>
+  <style>
+    html,body{
+      margin:0;
+      height:100%;
+      background: linear-gradient(135deg, #0a0f3b, #143a63, #0d6b4a, #5a2d82, #f97316);
+      background-size: 500% 500%;
+      animation: gradientMove 15s ease infinite;
+      font-family: Arial, sans-serif;
+      color:white;
+      overflow:hidden;
+    }
+
+    @keyframes gradientMove {
+      0%{ background-position:0% 50%; }
+      50%{ background-position:100% 50%; }
+      100%{ background-position:0% 50%; }
+    }
+
+    .center-area{
+      height:100%;
+      width:100%;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      user-select:none;
+      position: relative;
+      z-index: 10;
+    }
+
+    h1{
+      font-size:34px;
+      margin-bottom:25px;
+      text-shadow:0 0 12px rgba(0,0,0,0.3);
+    }
+
+    .stage{
+      width:100%;
+      height:60vh;
+      position:relative;
+    }
+
+    button{
+      position:absolute;
+      padding:12px 22px;
+      font-size:16px;
+      border:none;
+      border-radius:50px;
+      cursor:pointer;
+      transform:translate(-50%,-50%);
+      white-space:nowrap;
+    }
+
+    #yesBtn{
+      background:#f97316;
+      color:white;
+      left:40%;
+      top:50%;
+    }
+
+    #noBtn{
+      background:#e2e8f0;
+      color:#1e293b;
+      left:60%;
+      top:50%;
+      transition: transform 0.1s;
+    }
+
+    #msg{
+      margin-top:25px;
+      font-size:18px;
+      height:50px;
+      transition: all 0.6s ease;
+      opacity:0;
+      transform: scale(0.5);
+      text-shadow:0 0 12px #ff8b33;
+    }
+
+    #msg.show {
+      font-size:32px;
+      opacity:1;
+      transform: scale(1.2);
+    }
+
+    .particle {
+      position: fixed;
+      font-size: 22px;
+      width: 10px;
+      height: 10px;
+      top: -20px;
+      border-radius: 2px;
+      animation: fall 2.8s linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity:1; }
+      100% { transform: translateY(120vh) rotate(360deg); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="center-area">
+    <h1>Beni seviyor musun?</h1>
+
+    <div id="stage" class="stage">
+      <button id="yesBtn">eveeeet seni çok seviyorum</button>
+      <button id="noBtn">hayır seni sevmiyorum</button>
+    </div>
+
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const msg    = document.getElementById("msg");
+
+    let noPos = { x: stage.clientWidth * 0.6, y: stage.clientHeight * 0.5 };
+
+    function applyPos(){
+      noBtn.style.left = noPos.x + "px";
+      noBtn.style.top  = noPos.y + "px";
+    }
+    applyPos();
+
+    stage.addEventListener("mousemove", e=>{
+      const rect = stage.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      const b = noBtn.getBoundingClientRect();
+      const cx = b.left - rect.left + b.width/2;
+      const cy = b.top  - rect.top  + b.height/2;
+
+      const dx = cx - mx;
+      const dy = cy - my;
+      const dist = Math.hypot(dx,dy);
+
+      if(dist < 170){
+        const nx = dx / (dist || 1);
+        const ny = dy / (dist || 1);
+
+        noPos.x += nx * (80 + Math.random()*60);
+        noPos.y += ny * (80 + Math.random()*60);
+
+        noPos.x = Math.max(60, Math.min(noPos.x, rect.width-60));
+        noPos.y = Math.max(60, Math.min(noPos.y, rect.height-60));
+
+        applyPos();
+      }
+    });
+
+
+    function spawnParticles(){
+      const hearts = ["❤️","💗","💕","💖","💘","💞","💓"];
+      const confettiColors = ["#ff4d6d","#ffcc00","#4dd0e1","#7b2cbf","#ff6d00","#00c853"];
+
+      const isHeart = Math.random() < 0.35;
+
+      const p = document.createElement("div");
+      p.className = "particle";
+
+      if(isHeart){
+        p.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+        p.style.fontSize = (28 + Math.random()*12) + "px";
+      } else {
+        p.style.width = p.style.height = (6 + Math.random()*8) + "px";
+        p.style.background = confettiColors[Math.floor(Math.random()*confettiColors.length)];
+      }
+
+      p.style.left = Math.random() * window.innerWidth + "px";
+      p.style.transform = `rotate(${Math.random()*360}deg)`;
+
+      document.body.appendChild(p);
+      setTimeout(()=> p.remove(), 3000);
+    }
+
+    let particleInterval = null;
+
+    yesBtn.onclick = ()=>{
+      msg.textContent = "Ben de seni çoook seviyorum 🧡";
+      msg.classList.add("show");
+
+      if(!particleInterval){
+        particleInterval = setInterval(spawnParticles, 70);
+      }
+    };
+  </script>
+
+</body>
+</html>
